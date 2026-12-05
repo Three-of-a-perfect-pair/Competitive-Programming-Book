@@ -1,0 +1,32 @@
+# PDF gerado
+/book.pdf
+/main.pdf
+
+# Arquivos auxiliares do LaTeX
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# Outros arquivos auxiliares
+*.nav
+*.snm
+*.vrb
+*.xdv
+
+# Editores
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+

@@ -1,0 +1,92 @@
+\chapter{Strings}
+
+\begin{dica}
+    \begin{itemize}
+        \item conversões: to\_string(), stoi(), stoll(), char para int subtrai '0';
+    \end{itemize}
+\end{dica}
+
+\section{KMP}
+\begin{lstlisting}
+vector<int> prefix_function(string s) {
+    int n = (int)s.length();
+    vector<int> pi(n);
+    for (int i = 1; i < n; i++) {
+        int j = pi[i-1];
+        while (j > 0 && s[i] != s[j])
+            j = pi[j-1];
+        if (s[i] == s[j])
+            j++;
+        pi[i] = j;
+    }
+    return pi;
+}
+\end{lstlisting}
+
+\section{Trie}
+Estrutura para rápida consulta O(m) sendo m o tamanho da string, mas consome muita memória.
+
+\begin{lstlisting}
+class TrieNode {
+public:
+  TrieNode* children[26];
+  bool isLeaf;
+  int prefixCount;
+
+  TrieNode (){
+    isLeaf = false;
+    prefixCount = 0;
+    for (int i = 0; i < 26; i++){
+      children[i] = nullptr;
+    }
+  }
+
+};
+void insert(TrieNode* root, const string& key) {
+  TrieNode* curr = root;
+  for (char c : key) {
+    if (curr->children[c - 'a'] == nullptr) {
+      TrieNode* newNode = new TrieNode();
+      curr->children[c - 'a'] = newNode;
+    }
+    curr = curr->children[c - 'a'];
+    curr->prefixCount++;
+  }
+  curr->isLeaf = true;
+}
+
+int countPrefix(TrieNode *root, const string &key) {
+  TrieNode *current = root;
+  for (char c : key) {
+    int index = c - 'a';
+    if (current->children[index] == nullptr) {
+      return 0;
+    }
+    current = current->children[index];
+  }
+  return current->prefixCount;
+}
+\end{lstlisting}
+
+\section{Função Z}
+z[i] é o comprimento da maior string que é ao mesmo tempo um prefixo de s e um prefixo do sufixo de s começando em i.
+\begin{lstlisting}
+vector<int> z_function(string s) {
+    int n = s.size();
+    vector<int> z(n);
+    int l = 0, r = 0;
+    for(int i = 1; i < n; i++) {
+        if(i < r) {
+            z[i] = min(r - i, z[i - l]);
+        }
+        while(i + z[i] < n && s[z[i]] == s[i + z[i]]) {
+            z[i]++;
+        }
+        if(i + z[i] > r) {
+            l = i;
+            r = i + z[i];
+        }
+    }
+    return z;
+}
+\end{lstlisting}

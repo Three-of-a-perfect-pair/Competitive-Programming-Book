@@ -1,0 +1,320 @@
+\chapter{Grafos}
+
+Algoritmos clássicos de grafos: BFS, DFS, Dijkstra, Union-Find, árvore geradora mínima, componentes fortemente conexas, etc.
+
+\section{BFS}
+\begin{lstlisting}
+vector<int> bfs(int start, vector<vector<int>> &adj) {
+    vector<int> dist(adj.size(), -1);
+    queue<int> q;
+    dist[start] = 0;
+    q.push(start);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        for (int v : adj[u]) {
+            if (dist[v] == -1) {
+                dist[v] = dist[u] + 1;
+                q.push(v);
+            }
+        }
+    }
+    return dist;
+}
+\end{lstlisting}
+
+\section{Dijkstra}
+BFS com uma priority\_queue, um nó de início e destino e na adj um pair<weight, u>, utiliza um vetor de distw para inserir na fila.
+\begin{lstlisting}
+  cin >> n >> m;
+  vector<vpll> adj(n + 1);
+  while (m--) {
+    ll a, b, c;
+    cin >> a >> b >> c;
+    adj[a].push_back({c, b});
+    adj[b].push_back({c, a});
+  }
+
+  priority_queue<pl, vpll, greater<pl>> q;
+  q.push({0, 1});
+
+  vll dist(n + 1, INF);
+  dist[1] = 0;
+  while (!q.empty()) {
+    auto [d, v] = q.top();
+    q.pop();
+    if (d != dist[v]) // entrada velha na fila
+      continue;
+    for (auto &[w, u] : adj[v]) {
+      if (dist[v] + w < dist[u]) {
+        dist[u] = dist[v] + w;
+        q.push({dist[u], u});
+      }
+    }
+  }
+  cout << dist[n] << '\n';
+\end{lstlisting}
+
+
+\section{DFS}
+\begin{lstlisting}
+vector<vector<int>> adj; // graph represented as an adjacency list
+int n; // number of vertices
+vector<bool> visited;
+void dfs(int v) {
+    visited[v] = true;
+    for (int u : adj[v]) {
+        if (!visited[u])
+            dfs(u);
+    }
+}
+\end{lstlisting}
+DFS mais completo:
+\begin{lstlisting}
+vector<vector<int>> adj; // graph represented as an adjacency list
+int n; // number of vertices
+vector<int> color;
+vector<int> time_in, time_out;
+int dfs_timer = 0;
+void dfs(int v) {
+    time_in[v] = dfs_timer++;
+    color[v] = 1;
+    for (int u : adj[v])
+        if (color[u] == 0)
+            dfs(u);
+    color[v] = 2;
+    time_out[v] = dfs_timer++;
+}
+\end{lstlisting}
+\section{Grafos Bipartidos}
+Ambos DFS e BFS podem ser usados em problemas de grafos bipartidos, colorir
+\begin{lstlisting}
+ll n, m;
+vector<vll> adj;
+vll color;
+bool dfs(ll v, ll c) {
+  color[v] = c;
+  for (ll u : adj[v]) {
+    if (color[u] == 0) {
+      if (!dfs(u, 3 - c))
+        return false;
+    } else if (color[u] == c)
+      return false;
+  }
+  return true;
+}
+// exemplo de como chamar a função
+int main(){
+  for (ll i = 1; i <= n; i++) {
+    if (color[i] == 0) {
+      if (!dfs(i, 1)) {
+        cout << "IMPOSSIBLE\n";
+        return 0;
+      }
+    }
+  }
+}
+\end{lstlisting}
+\section{Encontrar ciclo}
+Código DFS em O(m), número de arestas.
+\begin{lstlisting}
+// Grafo dirigido
+int n;
+vector<vector<int>> adj;
+vector<char> color;
+vector<int> parent;
+int cycle_start, cycle_end;
+
+bool dfs(int v) {
+    color[v] = 1;
+    for (int u : adj[v]) {
+        if (color[u] == 0) {
+            parent[u] = v;
+            if (dfs(u))
+                return true;
+        } else if (color[u] == 1) {
+            cycle_end = v;
+            cycle_start = u;
+            return true;
+        }
+    }
+    color[v] = 2;
+    return false;
+}
+void find_cycle() {
+    color.assign(n, 0);
+    parent.assign(n, -1);
+    cycle_start = -1;
+
+    for (int v = 0; v < n; v++) {
+        if (color[v] == 0 && dfs(v))
+            break;
+    }
+
+    if (cycle_start == -1) {
+        cout << "Acyclic" << endl;
+    } else {
+        vector<int> cycle;
+        cycle.push_back(cycle_start);
+        for (int v = cycle_end; v != cycle_start; v = parent[v])
+            cycle.push_back(v);
+        cycle.push_back(cycle_start);
+        reverse(cycle.begin(), cycle.end());
+
+        cout << "Cycle found: ";
+        for (int v : cycle)
+            cout << v << " ";
+        cout << endl;
+    }
+}
+
+// Grafo não dirigido
+int n;
+vector<vector<int>> adj;
+vector<bool> visited;
+vector<int> parent;
+int cycle_start, cycle_end;
+
+bool dfs(int v, int par) { // passing vertex and its parent vertex
+    visited[v] = true;
+    for (int u : adj[v]) {
+        if(u == par) continue; // skipping edge to parent vertex
+        if (visited[u]) {
+            cycle_end = v;
+            cycle_start = u;
+            return true;
+        }
+        parent[u] = v;
+        if (dfs(u, parent[u]))
+            return true;
+    }
+    return false;
+}
+
+void find_cycle() {
+    visited.assign(n, false);
+    parent.assign(n, -1);
+    cycle_start = -1;
+
+    for (int v = 0; v < n; v++) {
+        if (!visited[v] && dfs(v, parent[v]))
+            break;
+    }
+
+    if (cycle_start == -1) {
+        cout << "Acyclic" << endl;
+    } else {
+        vector<int> cycle;
+        cycle.push_back(cycle_start);
+        for (int v = cycle_end; v != cycle_start; v = parent[v])
+            cycle.push_back(v);
+        cycle.push_back(cycle_start);
+
+        cout << "Cycle found: ";
+        for (int v : cycle)
+            cout << v << " ";
+        cout << endl;
+    }
+}
+\end{lstlisting}
+
+\section{Ordenação Topológica}
+Com DFS
+\begin{lstlisting}
+void dfs(ll v) {
+  cor[v] = 1;
+  for (ll u : adj[v]) {
+    if (cor[u] == 0)
+      dfs(u);
+    else if (cor[u] == 1)
+      f = true;     // ciclo encontrado
+  }
+  ans.pb(v);
+  cor[v] = 2;
+}
+int main() {
+  _ ll m;
+  cin >> n >> m;
+  adj.assign(n + 1, {});
+  cor.assign(n + 1, 0);
+  while (m--) {
+    ll a, b;
+    cin >> a >> b;
+    adj[a].pb(b);
+  }
+  for (ll i = 1; i <= n; i++) {
+    if (cor[i] == 0) {
+      dfs(i);
+    }
+  }
+  if (f) { cout << "IMPOSSIBLE\n";
+  } else {
+    reverse(all(ans));
+    for (ll i : ans) {
+      cout << i << ' ';
+    }
+    cout << '\n';
+  } return 0;}
+\end{lstlisting}
+Algoritmo de Kahn
+\begin{lstlisting}
+// We mainly take input graph as a set of edges. This function is
+// mainly a utility function to convert the edges to an adjacency
+// list
+vector<vector<int>> constructadj(int V,vector<vector<int>> &edges){
+    
+    // Graph represented as an adjacency list
+    vector<vector<int> > adj(V);
+
+    // Constructing adjacency list
+    for (auto i : edges) {
+        adj[i[0]].push_back(i[1]);
+    }
+    
+    return adj;
+}
+
+// Function to return list containing vertices in
+// Topological order.
+vector<int> topologicalSort(int V, vector<vector<int> >& edges)
+{
+    vector<vector<int>> adj = constructadj(V,edges);
+    
+    // Vector to store indegree of each vertex
+    vector<int> indegree(V);
+    for (int i = 0; i < V; i++) {
+        for (auto it : adj[i]) {
+            indegree[it]++;
+        }
+    }
+    // Queue to store vertices with indegree 0
+    queue<int> q;
+    for (int i = 0; i < V; i++) {
+        if (indegree[i] == 0) {
+            q.push(i);
+        }
+    }
+    vector<int> result;
+    while (!q.empty()) {
+        int node = q.front();
+        q.pop();
+        result.push_back(node);
+        
+        // Decrease indegree of adjacent vertices as the
+        // current node is in topological order
+        for (auto it : adj[node]) {
+            indegree[it]--;
+
+            // If indegree becomes 0, push it to the queue
+            if (indegree[it] == 0)
+                q.push(it);
+        }
+    }
+
+    // Check for cycle
+    if (result.size() != V) {
+        cout << "Graph contains cycle!" << endl;
+        return {};
+    }
+    return result;
+}
+\end{lstlisting}

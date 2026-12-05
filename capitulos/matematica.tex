@@ -1,0 +1,363 @@
+\setlength{\headheight}{14pt}
+\chapter{Matemática}
+Algoritmos e fórmulas matemáticas úteis (MDC, MMC, crivo de Eratóstenes, exponenciação rápida, etc.).
+
+\begin{dica}
+\begin{itemize}
+    \item Comparar valores \texttt{double} com $|a-b| < \text{EPS}$, sendo $\text{EPS} = 10^{-9}$.
+    \item Para comparar $a^b < c^d$ com valores grandes (evitando overflow), usar
+    $b \log a < d \log c$.
+    \item imprecisão de double, evitar se possível decimal.
+    \item sin(), cos() e tan() recebem em radianos, double rad = angle * PI/180.0;
+\end{itemize}
+\end{dica}
+
+\section{Constantes}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Constante} & \textbf{Valor} & \textbf{Uso} \\
+\midrule
+$\pi$                 & $3.14159265358979323846$ & geometria (círculos, ângulos) \\
+$e$                   & $2.71828182845904523536$ & crescimento exponencial \\
+$\varphi$ (áureo)     & $1.61803398874989484820$ & recorrência de Fibonacci \\
+\texttt{EPS}          & $10^{-9}$                & comparar \texttt{double} \\
+\texttt{INF} (\texttt{ll}) & $10^{18}$            & PD, inicializar mín./máx. \\
+\texttt{MOD} (padrão) & $10^{9}+7$                & aritmética modular \\
+\texttt{MOD} (NTT)    & $998244353$               & tem a forma $c\cdot2^k+1$ \\
+\texttt{INT\_MAX}     & $2147483647 \approx 2.1\times10^{9}$ & overflow de \texttt{int} (32 bits) \\
+\texttt{LLONG\_MAX}   & $9223372036854775807 \approx 9.2\times10^{18}$ & overflow de \texttt{long long} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Primos grandes para testes}
+997, 1009, 9973, 10007, 99991, 100003, 999983, 1000003, 9999991, 10000019.
+\section{Fórmulas}
+\subsection{Combinatória}
+\begin{align*}
+P(n,r) &= \frac{n!}{(n-r)!} & \text{(arranjos, ordem importa)} \\
+C(n,r) = \binom{n}{r} &= \frac{n!}{r!\,(n-r)!} & \text{(combinações, ordem não importa)} \\
+\binom{n}{r} &= \binom{n-1}{r-1} + \binom{n-1}{r} & \text{(recorrência de Pascal)} \\
+|A \cup B| &= |A| + |B| - |A \cap B| & \text{(inclusão-exclusão, 2 conjuntos)}
+\end{align*}
+\subsection{Teoria dos números}
+\begin{align*}
+\gcd(a,b) \cdot \operatorname{lcm}(a,b) &= a \cdot b \\
+a^{p-1} &\equiv 1 \pmod p & \text{(pequeno teorema de Fermat, $p$ primo, $\gcd(a,p)=1$)} \\
+a^{-1} &\equiv a^{p-2} \pmod p & \text{(inverso modular via Fermat)} \\
+\varphi(n) &= n \prod_{p \mid n} \left(1 - \frac{1}{p}\right) & \text{(totiente de Euler)}
+\end{align*}
+Se $n = p_1^{e_1} \cdot p_2^{e_2} \cdots p_k^{e_k}$, então:
+\begin{align*}
+d(n) &= (e_1+1)(e_2+1)\cdots(e_k+1) & \text{(quantidade de divisores)} \\
+\sigma(n) &= \prod_{i=1}^{k} \frac{p_i^{e_i+1}-1}{p_i - 1} & \text{(soma dos divisores)}
+\end{align*}
+\subsection{Somatórios}
+\begin{align*}
+\sum_{i=1}^{n} i &= \frac{n(n+1)}{2} \\
+\sum_{i=1}^{n} i^2 &= \frac{n(n+1)(2n+1)}{6} \\
+\sum_{i=1}^{n} i^3 &= \left(\frac{n(n+1)}{2}\right)^2 \\
+\sum_{i=0}^{n-1} a r^i &= a\,\frac{r^n - 1}{r - 1}, \quad r \neq 1 & \text{(série geométrica)}
+\end{align*}
+\subsection{Geometria}
+\begin{align*}
+\text{Área}(\triangle ABC) &= \tfrac{1}{2}\left|\, \overrightarrow{AB} \times \overrightarrow{AC} \,\right| \\
+&= \tfrac{1}{2}\big|(x_B{-}x_A)(y_C{-}y_A)-(x_C{-}x_A)(y_B{-}y_A)\big| & \text{\footnotesize(shoelace)} \\
+d(P, r) &= \frac{|a x_0 + b y_0 + c|}{\sqrt{a^2+b^2}} & \text{\footnotesize(dist. de $P$ à reta $ax+by+c=0$)} \\
+d(P_1, P_2) &= \sqrt{(x_2-x_1)^2 + (y_2-y_1)^2} & \text{\footnotesize(dist. entre dois pontos)} \\
+M &= \left(\frac{x_1+x_2}{2}, \frac{y_1+y_2}{2}\right) & \text{\footnotesize(ponto médio)}
+\end{align*}
+
+\paragraph{Reta}
+Forma geral $ax+by+c=0$, obtida a partir de dois pontos $P_1=(x_1,y_1)$ e
+$P_2=(x_2,y_2)$:
+\[
+a = y_2 - y_1, \qquad b = x_1 - x_2, \qquad c = -(a x_1 + b y_1)
+\]
+
+Forma paramétrica, com $t \in \mathbb{R}$, passando por $P_1$ na direção do
+vetor $\vec{d} = (x_2-x_1,\; y_2-y_1)$:
+\[
+\begin{cases}
+x(t) = x_1 + t\,(x_2 - x_1) \\
+y(t) = y_1 + t\,(y_2 - y_1)
+\end{cases}
+\]
+Em $t=0$ está $P_1$ e em $t=1$ está $P_2$; o intervalo $0 \le t \le 1$
+cobre exatamente o segmento $\overline{P_1P_2}$ (útil para testar se um
+ponto pertence ao segmento, não só à reta infinita).
+
+Duas retas $a_1x+b_1y+c_1=0$ e $a_2x+b_2y+c_2=0$ são:
+\begin{align*}
+\text{paralelas} &\iff a_1 b_2 - a_2 b_1 = 0 \\
+\text{perpendiculares} &\iff a_1 a_2 + b_1 b_2 = 0
+\end{align*}
+
+\subsection{Vetores}
+\begin{align*}
+\vec{u}\cdot\vec{v} &= u_x v_x + u_y v_y = |\vec{u}|\,|\vec{v}|\cos\theta & \text{\footnotesize(produto escalar)} \\
+\vec{u}\times\vec{v} &= u_x v_y - u_y v_x = |\vec{u}|\,|\vec{v}|\sin\theta & \text{\footnotesize(produto vetorial 2D)} \\
+\cos\theta &= \frac{\vec{u}\cdot\vec{v}}{|\vec{u}|\,|\vec{v}|} & \text{\footnotesize(ângulo entre $\vec u$ e $\vec v$)}
+\end{align*}
+
+O sinal de $\vec{u}\times\vec{v}$ indica a orientação de $\vec v$ em
+relação a $\vec u$: positivo se $\vec v$ está à esquerda, negativo se está
+à direita, e zero se são colineares. Essa é a base para orientação em
+fecho convexo (\textit{convex hull}) e ordenação angular de pontos.
+
+\section{Exponenciação binária}
+\begin{lstlisting}
+long long binpow(long long a, long long b) {
+    long long res = 1;
+    while (b > 0) {
+        if (b & 1)
+            res = res * a;
+        a = a * a;
+        b >>= 1;
+    }
+    return res;
+}
+\end{lstlisting}
+
+\section{Exponenciação Rápida}
+\begin{lstlisting}
+int expRapida(int base, long long exp, int mod){
+  int res = 1;
+  while(exp>0){
+    if(exp&1LL)  // Se o bit atual é 1
+      res = (res*1LL*base)%mod;
+    base = (base*1LL*base)%mod; // o quadrado da base
+    exp = exp>>1; // anda 1 bit para a direita
+  }
+  return res;
+}
+// Inverso Modular
+int invMod(int a, int mod){
+  return expRapida(a, mod-2, mod);
+}
+\end{lstlisting}
+
+\section{Verificar Primo}
+\begin{lstlisting}
+bool primo(ll x){
+    if (x < 2) return false;
+    if (x % 2 == 0) return x == 2;
+    for (ll i=3; i*i <= x; i+=2) 
+        if (x % i == 0) return false;
+
+    return true;
+}
+
+\end{lstlisting}
+
+\section{Crivo de Eratóstenes}
+\begin{lstlisting}
+int n;
+vector<bool> is_prime(n+1, true);
+is_prime[0] = is_prime[1] = false;
+for (int i = 2; i * i <= n; i++) {
+    if (is_prime[i]) {
+        for (int j = i * i; j <= n; j += i)
+            is_prime[j] = false;
+    }
+}
+
+// Conta o número de primos menores ou iguais a n
+int count_primes(int n) {
+    const int S = 10000;
+
+    vector<int> primes;
+    int nsqrt = sqrt(n);
+    vector<char> is_prime(nsqrt + 2, true);
+    for (int i = 2; i <= nsqrt; i++) {
+        if (is_prime[i]) {
+            primes.push_back(i);
+            for (int j = i * i; j <= nsqrt; j += i)
+                is_prime[j] = false;
+        }
+    }
+
+    int result = 0;
+    vector<char> block(S);
+    for (int k = 0; k * S <= n; k++) {
+        fill(block.begin(), block.end(), true);
+        int start = k * S;
+        for (int p : primes) {
+            int start_idx = (start + p - 1) / p;
+            int j = max(start_idx, p) * p - start;
+            for (; j < S; j += p)
+                block[j] = false;
+        }
+        if (k == 0)
+            block[0] = block[1] = false;
+        for (int i = 0; i < S && start + i <= n; i++) {
+            if (block[i])
+                result++;
+        }
+    }
+    return result;
+}
+\end{lstlisting}
+
+\section{Algoritmo de Euclides GCD}
+\begin{lstlisting}
+int gcd (int a, int b) {
+    while (b) {
+        a %= b;
+        swap(a, b);
+    }
+    return a;
+}
+
+// Euclides estendido
+/// x é a inversa multiplicativa
+int gcd(int a, int b, int& x, int& y) {
+    if (b == 0) {
+        x = 1;
+        y = 0;
+        return a;
+    }
+    int x1, y1;
+    int d = gcd(b, a % b, x1, y1);
+    x = y1;
+    y = x1 - y1 * (a / b);
+    return d;
+}
+\end{lstlisting}
+
+\section{Teorema Chinês do resto}
+\begin{lstlisting}
+// Sistemas de Congruência
+struct Congruence {
+    long long a, m;
+};
+
+long long chinese_remainder_theorem(vector<Congruence> const& congruences) {
+    long long M = 1;
+    for (auto const& congruence : congruences) {
+        M *= congruence.m;
+    }
+
+    long long solution = 0;
+    for (auto const& congruence : congruences) {
+        long long a_i = congruence.a;
+        long long M_i = M / congruence.m;
+        long long N_i = mod_inv(M_i, congruence.m);
+        solution = (solution + a_i * M_i % M * N_i) % M;
+    }
+    return solution;
+}
+\end{lstlisting}
+
+\section{Fast Fourier Transformation}
+\begin{lstlisting}
+using cd = complex<double>;
+const double PI = acos(-1);
+
+void fft(vector<cd> & a, bool invert) {
+    int n = a.size();
+    if (n == 1)
+        return;
+
+    vector<cd> a0(n / 2), a1(n / 2);
+    for (int i = 0; 2 * i < n; i++) {
+        a0[i] = a[2*i];
+        a1[i] = a[2*i+1];
+    }
+    fft(a0, invert);
+    fft(a1, invert);
+
+    double ang = 2 * PI / n * (invert ? -1 : 1);
+    cd w(1), wn(cos(ang), sin(ang));
+    for (int i = 0; 2 * i < n; i++) {
+        a[i] = a0[i] + w * a1[i];
+        a[i + n/2] = a0[i] - w * a1[i];
+        if (invert) {
+            a[i] /= 2;
+            a[i + n/2] /= 2;
+        }
+        w *= wn;
+    }
+}
+\end{lstlisting}
+
+\section{Bissecção}
+Para encontrar as raízes de uma função. Teorema de Bolzano, usa busca binária.
+- Uma função contínua em [a, b], se f(a) < 0 e f(b) > 0, então existe um x tal que f(x) = 0.
+Com essa ideia acima é possível fazer um busca binária para encontrar as raízes da função.
+Uma outra alternativa que possui menos alterações é com o teorema da falsa posição, muito semelhante a busca binária, mas ao invés de pegar a metade do intervalo, se usa $x = \dfrac{af(b) - bf(a)}{f(b)-f(a)}.$
+
+\begin{lstlisting}
+int main() {
+    _ double a = 2, b = 3;
+    ll i = 1, imax = 100;
+    double tol = 1e-8;
+    double x = (a * f(b) - b * f(a)) / (f(b) - f(a));
+    while (fabs(f(x)) > tol && i < imax) {
+        if (f(a) * f(x) > 0)
+            a = x;
+        else
+            b = x;
+        x = (a * f(b) - b * f(a)) / (f(b) - f(a));
+        i++;
+    }
+    cout << "Com " << i << " iterações\n";
+    cout << "f(" << x << ") = " << f(x) << '\n';
+    return 0;
+}
+
+\end{lstlisting}
+
+\begin{lstlisting}
+using lld = long double;
+const lld EPS = 1e-9;
+// Equação a ser resolvida
+// p ∗ e−x + q ∗ sin(x) + r ∗ cos(x) + s ∗ tan(x) + t ∗ x2 + u = 0
+
+lld p, q, r, s, t, u;
+// Determinar x
+double x;
+
+// Minha função
+lld f(lld x){
+  return p * exp(-x) + q * sin(x) + r * cos(x) + s * tan(x) + t * pow(x, 2) + u; 
+}
+int main() {
+  ios_base::sync_with_stdio(false);
+  cin.tie(NULL);
+
+  while (cin >> p >> q >> r >> s >> t >> u){ // Vários casos de teste até EOF
+    // intervalo, 0 <= x <= 1
+    lld a = 0.0, b = 1.0;
+    // O teorema de Bolzano (valor intermediário) foi satisfeito? 
+    // f(a0) * f(b0) < 0 -> existe troca de sinal no intervalo dado e, portanto
+    // existe raiz nele.
+    int bolzano_ok = (f(a)*f(b) > 0?0:1);
+    if (!bolzano_ok) {
+      cout << "No solution\n";
+      continue;
+    }
+    if (fabs(f(a)) < EPS || fabs(f(b)) < EPS){
+      cout << fixed << setprecision(4) << (f(a)==0 ? a : b) << '\n';
+      continue;
+    }
+
+    // Método da bissecção
+    // Busca binária
+    while (b - a > EPS){
+      lld pm = (a + b)/2.0;
+      if (fabs(f(pm)) < EPS){
+        break;
+      }
+      if (f(a)*f(pm) < 0){
+        b = pm; // Solução está a esquerda
+      } else {
+        a = pm; // Solução está a direita
+      }
+    }
+    cout << fixed << setprecision(4) << (a+b)/2.0 << '\n';
+  }
+  return 0;
+}
+
+\end{lstlisting}

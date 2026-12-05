@@ -1,0 +1,377 @@
+\chapter{Árvore}
+
+Algoritmos em árvores: LCA, Euler tour, centroid decomposition, árvore de segmentos em árvore, etc.
+
+% Adicione aqui as implementações relacionadas a árvores do time.
+\section{Árvore de Segmentos}
+Operar queries em intervalos de um array em O(log n)
+
+segtree para soma e atualizar ponto
+\begin{lstlisting}
+// nó da esquerda são o dobro, direita é dobro + 1, raíz em 1
+ll n, t[4*MAXN];
+void build(ll id, ll l, ll r) {
+  if (l == r) {
+    t[id] = v[l];
+    return;
+  } else {
+    ll m = (l + r) / 2;
+    build(2 * id, l, m);
+    build(2 * id + 1, m + 1, r);
+    t[id] = t[2 * id] + t[2 * id + 1];
+  }
+}
+
+int query(int id, int l, int r, int ql, int qr) {
+  if (ql <= l && r <= qr)
+    return t[id];
+  if (qr < l || r < ql)
+    return 0;
+  int m = (l + r) / 2;
+
+  // nó esquerdo + nó direito
+  return query(2 * id, l, m, ql, qr) + query(2 * id + 1, m + 1, r, ql, qr);
+}
+
+
+void update(int id, int l, int r, int p, int x) {
+  if (l == r) {
+    t[id] = x;
+  } else {
+    int m = (l + r) / 2;
+    if (p <= m)
+      update(2 * id, l, m, p, x);
+    else
+      update(2 * id + 1, m + 1, r, p, x);
+    t[id] = t[2 * id] + t[2 * id + 1];
+  }
+}
+
+void update_intervalo(int id, int l, int r, int ql, int qr, int x) {
+  if (ql <= l && r <= qr) {
+    t[id] += x;
+    return;
+  }
+  if (qr < l || r < ql)
+    return;
+
+  int m = (r + l) / 2;
+  update_intervalo(2 * id, l, m, ql, qr, x);
+  update_intervalo(2 * id + 1, m + 1, r, ql, qr, x);
+}
+
+int query_ponto(int id, int l, int r, int p) {
+  int m = (l + r) / 2;
+  if (p <= m) {
+    return t[id] + query_ponto(2 * id, l, m, p);
+  } else {
+    return t[id] + query_ponto(2 * id + 1, m + 1, r, p);
+  }
+}
+\end{lstlisting}
+
+Utilizando lazy propagation
+\begin{lstlisting}
+ll t[4 * MAXN], v[MAXN], lazy[4 * MAXN];
+void push(ll id, ll ql, ll qr) {
+  if (inter[id] == 0)
+    return;
+
+  ll m = (ql + qr) / 2;
+
+  t[id * 2] += (m - ql + 1) * inter[id];
+  inter[id * 2] += inter[id];
+
+  t[id * 2 + 1] += (qr - m) * inter[id];
+  inter[id * 2 + 1] += inter[id];
+
+  inter[id] = 0;
+}
+
+void update_intervalo(ll id, ll l, ll r, ll ql, ll qr, ll x) {
+  if (qr < l || r < ql)
+    return;
+
+  if (ql <= l && r <= qr) {
+    t[id] += 1LL * (r - l + 1) * x;
+    inter[id] += x;
+    return;
+  }
+
+  push(id, l, r);
+  ll m = (l + r) / 2;
+
+  update_intervalo(2 * id, l, m, ql, min(qr, m), x);
+  update_intervalo(2 * id + 1, m + 1, r, max(ql, m + 1), qr, x);
+
+  t[id] = t[id * 2] + t[id * 2 + 1];
+}
+
+ll query(ll id, ll l, ll r, ll ql, ll qr) {
+  if (r < ql || l > qr)
+    return 0;
+
+  if (ql <= l && r <= qr)
+    return t[id];
+
+  push(id, l, r);
+
+  ll m = (l + r) / 2;
+  return query(2 * id, l, m, ql, min(qr, m)) +
+         query(2 * id + 1, m + 1, r, max(ql, m + 1), qr);
+}
+\end{lstlisting}
+
+Segtree para mínimo ou máximo
+\begin{lstlisting}
+ll get_min(ll id, ll l, ll r, ll ql, ll qr) {
+  if (r < ql || l > qr)
+    return INF;
+  if (ql <= l && r <= qr)
+    return t[id];
+
+  ll m = (l + r) / 2;
+  return min(get_min(2 * id, l, m, ql, qr),
+             get_min(2 * id + 1, m + 1, r, ql, qr));
+}
+
+void build(ll id, ll l, ll r) {
+  if (l == r)
+    t[id] = v[l];
+  else {
+    ll m = (l + r) / 2;
+    build(2 * id, l, m);
+    build(2 * id + 1, m + 1, r);
+    t[id] = min(t[2 * id], t[2 * id + 1]);
+  }
+}
+
+void update(ll id, ll l, ll r, ll p, ll x) {
+  if (l == r)
+    t[id] = x;
+  else {
+    ll m = (r + l) / 2;
+    if (p <= m)
+      update(2 * id, l, m, p, x);
+    else
+      update(2 * id + 1, m + 1, r, p, x);
+
+    t[id] = min(t[2 * id], t[2 * id + 1]);
+  }
+}
+\end{lstlisting}
+
+\section{Centroide}
+Decomposição de centroide para calcular seus caminhos
+
+\begin{lstlisting}
+int n;
+vector<int> adj[maxn];
+int subtree_size[maxn];
+
+int get_subtree_size(int node, int parent = -1) {
+	int &res = subtree_size[node];
+	res = 1;
+	for (int i : adj[node]) {
+		if (i == parent) { continue; }
+		res += get_subtree_size(i, node);
+	}
+	return res;
+}
+
+int get_centroid(int node, int parent = -1) {
+	for (int i : adj[node]) {
+		if (i == parent) { continue; }
+
+		if (subtree_size[i] * 2 > n) { return get_centroid(i, node); }
+	}
+	return node;
+}
+
+int main() {
+	cin >> n;
+	for (int i = 0; i < n - 1; i++) {
+		int a, b;
+		cin >> a >> b;
+		a--;
+		b--;
+		adj[a].push_back(b);
+		adj[b].push_back(a);
+	}
+
+	get_subtree_size(0);
+	cout << get_centroid(0) + 1 << endl;
+}
+\end{lstlisting}
+
+\section{Sparse Table}
+Responder range queries para encontrar valor mínimo, máximo, GCD em O(1). Mas não suporta atualização do array.
+
+\begin{lstlisting}
+const ll K = 25; // 2^K > 10^7, cobre arrays de até ~10^7 elementos
+ll st[K + 1][MAXN]; // st[i][j] = resposta para intervalo [j, j + 2^i - 1]
+int main() {
+  _ ll n, q;
+  cin >> n >> q;
+
+  // Lê o array original na "camada 0" da Sparse Table
+  // st[0][j] corresponde a intervalos de tamanho 1: [j, j]
+  for (ll i{}; i < n; i++) {
+    cin >> st[0][i];
+  }
+
+  // Construção da Sparse Table: O(n log n)
+  // Para cada potência i, combina dois blocos de tamanho 2^(i-1)
+  // st[i][j] = op(st[i-1][j], st[i-1][j + 2^(i-1)])
+  for (ll i = 1; i <= K; i++) {
+    for (ll j{}; j + (1LL << i) <= n; j++) {
+      st[i][j] = max(st[i - 1][j], st[i - 1][j + (1LL << (i - 1))]);
+    }
+  }
+
+  // Pre computa log2 para todos os tamanhos possiveis de intervalo
+  // lg[len] = maior k tal que 2^k <= len
+  ll lg[MAXN + 1];
+  lg[1] = 0;
+  for (ll i = 2; i <= MAXN; i++) {
+    lg[i] = lg[i / 2] + 1;
+  }
+
+  ll cont{};
+  while (q--) {
+    ll a, b;
+    cin >> a >> b;
+    ll from = a - 1;        // indice da cidade de origem (0 based)
+    ll l = min(a, b), r = max(a, b) - 2; // intervalo de hills a consultar
+
+    // Caso especial: se não há hill entre as cidades (l > r), considera válido
+    if (l > r) {
+      cont++;
+      continue;
+    }
+    // Tamanho do intervalo [l, r]
+    ll len = r - l + 1;
+    ll k = lg[len]; // maior potência de 2 que cabe no intervalo
+
+    // Query em O(1):
+    // st[k][l] cobre [l, l + 2^k - 1]
+    // st[k][r - 2^k + 1] cobre [r - 2^k + 1, r]
+    // Juntas, cobrem todo [l, r], podendo sobrepor no meio (ok para max)
+    ll v = max(st[k][l], st[k][r - (1LL << k) + 1]);
+
+    // Condição do problema: pode catapultar se nenhuma hill entre A e B
+    // for maior que a hill da cidade de origem (st[0][from])
+    if (v <= st[0][from])
+      cont++;
+  }
+  cout << cont << '\n';
+  return 0;
+}
+\end{lstlisting}
+
+\section{Sqrt decomposition e Mo}
+Encontrar valores em um range em $O(\sqrt{n})$, mas também outros casos.
+
+Consulta: Alterar valor da posição x para w e elementos no intervalo x, y que são diferentes de w.
+
+\begin{lstlisting}
+  _ ll n, q;
+  cin >> n >> q;
+  vll a(n);
+
+  ll block = sqrt(n) + 1;
+  ll blocks = (n + block - 1) / block;
+  vector<vll> b(blocks, vll(100001));
+
+  for (ll i{}; i < n; i++) {
+    cin >> a[i];
+    b[i / block][a[i]]++;
+  }
+
+  while (q--) {
+    ll o;
+    cin >> o;
+    if (o == 1) { // alteração
+      ll x, w;
+      cin >> x >> w;
+      x--;
+      ll v = a[x];
+      b[x / block][v]--;
+      b[x / block][w]++;
+      a[x] = w;
+    } else { // consulta
+      ll x, y, w;
+      cin >> x >> y >> w;
+      x--;
+      y--;
+      ll qtd{};
+      ll c_l = x / block, c_r = y / block;
+
+      if (c_l == c_r) {
+        for (ll i = x; i <= y; ++i)
+          if (a[i] == w)
+            qtd++;
+      } else {
+        for (ll i = x, end = (c_l + 1) * block - 1; i <= end; ++i)
+          if (a[i] == w)
+            qtd++;
+        for (ll i = c_l + 1; i <= c_r - 1; ++i)
+          qtd += b[i][w];
+        for (ll i = c_r * block; i <= y; ++i)
+          if (a[i] == w)
+            qtd++;
+      }
+      cout << (y - x + 1) - qtd << '\n';
+    }
+  }
+\end{lstlisting}
+
+Algoritmo de Mo, estrutura geral:
+Pode ser usado para problemas como: qual é o número que mais aparece no intervalo
+\begin{lstlisting}
+void remove(idx);  // TODO: remove value at idx from data structure
+void add(idx);     // TODO: add value at idx from data structure
+int get_answer();  // TODO: extract the current answer of the data structure
+
+int block_size;
+
+struct Query {
+    int l, r, idx;
+    bool operator<(Query other) const
+    {
+        return make_pair(l / block_size, r) <
+               make_pair(other.l / block_size, other.r);
+    }
+};
+
+vector<int> mo_s_algorithm(vector<Query> queries) {
+    vector<int> answers(queries.size());
+    sort(queries.begin(), queries.end());
+
+    // TODO: initialize data structure
+
+    int cur_l = 0;
+    int cur_r = -1;
+    // invariant: data structure will always reflect the range [cur_l, cur_r]
+    for (Query q : queries) {
+        while (cur_l > q.l) {
+            cur_l--;
+            add(cur_l);
+        }
+        while (cur_r < q.r) {
+            cur_r++;
+            add(cur_r);
+        }
+        while (cur_l < q.l) {
+            remove(cur_l);
+            cur_l++;
+        }
+        while (cur_r > q.r) {
+            remove(cur_r);
+            cur_r--;
+        }
+        answers[q.idx] = get_answer();
+    }
+    return answers;
+}
+\end{lstlisting}

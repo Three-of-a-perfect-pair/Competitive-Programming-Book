@@ -1,0 +1,141 @@
+\documentclass[a4paper,11pt, openany]{book}
+
+% ======================================================
+% IDIOMA E CODIFICAÇÃO
+% ======================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel} % PT-BR; troque para "portuguese" se quiser PT-PT
+
+% ======================================================
+% PÁGINA (A4, margens menores para caber mais conteúdo)
+% ======================================================
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.5cm,right=1.5cm]{geometry}
+
+% ======================================================
+% PACOTES GERAIS
+% ======================================================
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{multicol} % útil para colocar 2 colunas em algumas páginas
+\usepackage{tcolorbox} % necessário para \newtcolorbox
+\usepackage{tocloft}  % personalizar o sumário
+\usepackage{booktabs} % tabelas com regras mais limpas (\toprule, \midrule, \bottomrule)
+
+% ======================================================
+% CABEÇALHO / RODAPÉ COM NUMERAÇÃO DE PÁGINA
+% ======================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}                 % nome do capítulo à esquerda
+\fancyhead[R]{Livro do Time}             % texto fixo à direita
+\fancyfoot[C]{\thepage}                  % número da página centralizado
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Estilo da primeira página de cada capítulo (fancyhdr usa "plain" nela)
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ======================================================
+% ESTILO DE CÓDIGO (usando listings)
+% Ajustado para C++, que é a linguagem mais comum em maratonas
+% ======================================================
+\definecolor{codebg}{RGB}{245,245,245}
+\definecolor{codekeyword}{RGB}{0,0,180}
+\definecolor{codecomment}{RGB}{0,130,0}
+\definecolor{codestring}{RGB}{160,0,0}
+
+\lstdefinestyle{cppstyle}{
+    language=C++,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekeyword}\bfseries,
+    commentstyle=\color{codecomment}\itshape,
+    stringstyle=\color{codestring},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=6pt,
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=2,
+    captionpos=b,
+    columns=fullflexible,
+    literate=
+        {á}{{\'a}}1 {ã}{{\~a}}1 {â}{{\^a}}1 {à}{{\`a}}1
+        {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1
+        {ó}{{\'o}}1 {õ}{{\~o}}1 {ô}{{\^o}}1 {ú}{{\'u}}1
+        {ç}{{\c{c}}}1
+        {Á}{{\'A}}1 {Ã}{{\~A}}1 {Â}{{\^A}}1
+        {É}{{\'E}}1 {Ê}{{\^E}}1 {Í}{{\'I}}1
+        {Ó}{{\'O}}1 {Õ}{{\~O}}1 {Ô}{{\^O}}1 {Ú}{{\'U}}1
+        {Ç}{{\c{C}}}1
+        {¹}{{$^1$}}1
+        {²}{{$^2$}}1
+        {³}{{$^3$}}1
+        {∗}{{$*$}}1
+        {−}{{$-$}}1
+        {×}{{$\times$}}1
+        {≤}{{$\leq$}}1
+        {≥}{{$\geq$}}1
+        {≠}{{$\neq$}}1
+        {∞}{{$\infty$}}1
+        {π}{{$\pi$}}1
+        {∑}{{$\sum$}}1
+}
+\lstset{style=cppstyle}
+
+\newtcolorbox{dica}{
+    colback=yellow!8,
+    colframe=yellow!50!black,
+    title=Dica,
+    fonttitle=\bfseries,
+    boxrule=0.6pt,
+    arc=2pt,
+    left=6pt, right=6pt, top=3pt, bottom=3pt,
+}
+
+% Nota: os títulos passados via title=... nos blocos de código devem ficar
+% sem acentuação, pois o argumento opcional do listings não processa UTF-8.
+
+% ======================================================
+% TÍTULO
+% ======================================================
+\title{\textbf{Livro do Time}\\Programação Competitiva}
+\author{João Pedro Kuhn}
+\date{\today}
+
+\begin{document}
+
+% ---------- PÁGINA DE ROSTO ----------
+\pagenumbering{roman}   % numeração romana para o pré-textual
+\maketitle
+
+% ---------- SUMÁRIO (mostra a numeração dos capítulos) ----------
+\tableofcontents
+
+% ---------- CORPO DO LIVRO ----------
+\cleardoublepage
+\pagenumbering{arabic} % a partir daqui a numeração vira 1, 2, 3...
+
+\input{capitulos/template}
+\input{capitulos/matematica}
+\input{capitulos/adhoc}
+\input{capitulos/grafos}
+\input{capitulos/estruturas}
+\input{capitulos/backtracking}
+\input{capitulos/dp}
+\input{capitulos/geometria}
+\input{capitulos/arvore}
+\input{capitulos/strings}
+
+\end{document}

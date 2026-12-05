@@ -1,0 +1,45 @@
+name: Build and Release Book
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            texlive-lang-portuguese \
+            latexmk
+
+      - name: Build PDF
+        run: make
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${GITHUB_SHA::7}"
+
+          gh release create "$TAG" book.pdf \
+            --title "Book - ${GITHUB_SHA::7}" \
+            --notes "Automatically generated from commit ${GITHUB_SHA}" \
+            --latest
+

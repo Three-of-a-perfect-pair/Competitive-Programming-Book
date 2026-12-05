@@ -1,0 +1,77 @@
+\chapter{Estruturas de Dados}
+
+Estruturas úteis: Segment Tree, Fenwick Tree (BIT), Sparse Table, DSU (Union-Find), Trie, etc.
+
+
+\section{priority\_queue}
+Fila, mas primeiro elemento é o maior por padrão, todas as operações são O(logn), pois sempre ordena.
+\begin{lstlisting}
+// para ordenar decrescente, Dijkstra
+priority_queue<ll, vector<ll>, greater<ll>> pq;
+\end{lstlisting}
+
+\section{bitset}
+Array de binários que ocupam exatamente 1 bit. Operações bitwise mais eficientes. Representação de conjuntos.
+\begin{lstlisting}
+bitset<10> a(5); // o tamnho é fixo em tempo de compilação
+bitset<5000> b(s); // s é uma string binária "1101001"
+bool v = b[i]; // acessa ou modifica bit i, sendo LSB = índice 0
+b.count() // quantidade de bits 1
+b.any() // existe algum bit 1?
+b.none() // todos os bits são 0?
+b.set() // liga todos os bits ou b.set(i) liga bit i
+b.reset() // desliga todos os bits ou b.reset(i)
+b.flip() // flip em todos os bits ou b.flip(i)
+b.to_string() e b.to_ullong() // pode lançar overflow
+\end{lstlisting}
+
+\section{Union-Find}
+Conjuntos disjuntos
+
+\begin{lstlisting}
+ll componentes = n; // Número de componentes, inicia na main
+int find_set(int v) {
+    if (v == parent[v])
+        return v;
+    return parent[v] = find_set(parent[v]);
+}
+
+// Union by size
+ll size[MAXN];
+void make_set(int v) {
+    parent[v] = v;
+    size[v] = 1;
+}
+
+void union_sets(int a, int b) {
+    a = find_set(a);
+    b = find_set(b);
+    if (a != b) {
+        if (size[a] < size[b])
+            swap(a, b);
+        parent[b] = a;
+        size[a] += size[b];
+        componentes--;
+        // maior componente, faz max com size[a];
+    }
+}
+
+// Union by rank
+ll rank[MAXN];
+void make_set(int v) {
+    parent[v] = v;
+    rank[v] = 0;
+}
+
+void union_sets(int a, int b) {
+    a = find_set(a);
+    b = find_set(b);
+    if (a != b) {
+        if (rank[a] < rank[b])
+            swap(a, b);
+        parent[b] = a;
+        if (rank[a] == rank[b])
+            rank[a]++;
+    }
+}
+\end{lstlisting}
